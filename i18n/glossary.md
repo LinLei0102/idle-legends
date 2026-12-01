@@ -1,4 +1,12 @@
-# 术语表（Idle Legends 简体中文）
+# Glossary — Idle Legends (Simplified Chinese)
+
+> Translator-facing sheet, written in Chinese because it maps Portuguese source strings to Chinese
+> terms. `i18n/zh.json` is the machine-readable source of truth: every key is the **Portuguese
+> source string** (the built-in `pt` dictionary resolves to the key itself), values are the
+> translations. Section 1 = do not translate, Section 2 = canonical translations, Section 3 =
+> punctuation and layout.
+
+## 1 / 2 / 3 — 术语约定
 
 权威来源：`i18n/zh.json` 的 key 一律是**葡萄牙语原文**（游戏内置 pt 字典即回退键），译文只改 value。
 
