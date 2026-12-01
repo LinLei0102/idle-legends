@@ -97,21 +97,33 @@ if (html.indexOf('lang="zh-CN"') < 0) {
   done.push('index.html: localised');
 }
 
-// service worker 缓存命名空间，避免 cache-first 命中旧 bundle
+// service worker：缓存命名空间 + 把中文字体加进预缓存（离线也正常显示）
+const FONT = './assets/fonts/fusion-pixel-10px-zh_hans.woff2';
 const swPath = path.join(ROOT, 'sw.js');
 let sw = fs.readFileSync(swPath, 'utf8');
-if (sw.indexOf('idle-legends-zh-') < 0) {
-  sw = sw.replace(/const CACHE = '[^']+';/, "const CACHE = 'idle-legends-zh-1';");
-  fs.writeFileSync(swPath, sw);
-  done.push('sw.js: cache bumped');
+let swTouched = false;
+if (sw.indexOf('idle-legends-zh-2') < 0) {
+  sw = sw.replace(/const CACHE = '[^']+';/, "const CACHE = 'idle-legends-zh-2';");
+  swTouched = true;
 }
+if (sw.indexOf(FONT) < 0) {
+  const anchor = '"./assets/index-e3g5wdOy.css",';
+  if (sw.indexOf(anchor) < 0) die('sw.js 里找不到预缓存锚点');
+  sw = sw.replace(anchor, anchor + '"' + FONT + '",');
+  swTouched = true;
+}
+if (swTouched) { fs.writeFileSync(swPath, sw); done.push('sw.js: cache + font precache'); }
 
-// 像素字体 Jersey 10 没有中文字形，补 CJK 回退栈
+// 中文用 Fusion Pixel 10px（OFL，像素风黑体）兜底，避免系统回落到宋体
 let css = fs.readFileSync(cssPath, 'utf8');
-if (css.indexOf(':lang(zh)') < 0) {
-  css += '\n:lang(zh),:lang(zh) body,:lang(zh) button,:lang(zh) input,:lang(zh) select,:lang(zh) textarea{font-family:"Jersey 10","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif}';
+if (css.indexOf('Fusion Pixel 10px') < 0) {
+  css += [
+    '',
+    '@font-face{font-family:"Fusion Pixel 10px";src:url(./fonts/fusion-pixel-10px-zh_hans.woff2) format("woff2");font-display:swap;font-style:normal;font-weight:400}',
+    ':lang(zh),:lang(zh) body,:lang(zh) button,:lang(zh) input,:lang(zh) select,:lang(zh) textarea{font-family:"Jersey 10","Fusion Pixel 10px","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif}',
+  ].join('\n');
   fs.writeFileSync(cssPath, css);
-  done.push('css: CJK fallback');
+  done.push('css: pixel CJK webfont');
 }
 
 console.log(done.join('\n'));
