@@ -58,6 +58,14 @@ rep1('Js=Pe==="pt"?"pt-BR":Pe==="es"?"es-ES":"en-US"', 'Js=Pe==="pt"?"pt-BR":Pe=
 rep1('document.documentElement.lang=Pe==="pt"?"pt-BR":Pe', 'document.documentElement.lang=Pe==="pt"?"pt-BR":Pe==="zh"?"zh-CN":Pe', 'htmlLang');
 // 7) 技能页短标签原本硬编码葡语
 rep1('short:"Habil."', 'short:a("Habil.")', 'skillsShortLabel');
+// 8) canvas 文本不经过 CSS，只能改它自己的 font helper
+rep1('const Se=o=>' + BT + '${o}px "IL Digits", "Jersey 10", monospace' + BT + ';',
+     'const Se=o=>' + BT + '${o}px "IL Digits", "Jersey 10", "Fusion Pixel 10px", monospace' + BT + ';',
+     'canvasFontHelper');
+// 9) 启动时把中文像素字体也 load 一次，避免首帧 canvas 用系统字体绘制
+rep1("await document.fonts?.load('10px \"Jersey 10\"').catch(()=>{}),",
+     "await document.fonts?.load('10px \"Jersey 10\"').catch(()=>{}),await document.fonts?.load('10px \"Fusion Pixel 10px\"',\"深渊技能胜利金币经验探索中\").catch(()=>{}),",
+     'canvasFontPreload');
 
 // 8) 注入 / 更新词典
 function sliceObj(s, startBrace) {
@@ -102,8 +110,8 @@ const FONT = './assets/fonts/fusion-pixel-10px-zh_hans.woff2';
 const swPath = path.join(ROOT, 'sw.js');
 let sw = fs.readFileSync(swPath, 'utf8');
 let swTouched = false;
-if (sw.indexOf('idle-legends-zh-2') < 0) {
-  sw = sw.replace(/const CACHE = '[^']+';/, "const CACHE = 'idle-legends-zh-2';");
+if (sw.indexOf('idle-legends-zh-3') < 0) {
+  sw = sw.replace(/const CACHE = '[^']+';/, "const CACHE = 'idle-legends-zh-3';");
   swTouched = true;
 }
 if (sw.indexOf(FONT) < 0) {
