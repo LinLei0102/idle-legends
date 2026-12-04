@@ -61,7 +61,7 @@ rep1('const Se=o=>' + BT + '${o}px "IL Digits", "Jersey 10", monospace' + BT + '
      'canvasFontHelper');
 // 9) 启动时预载两套中文字体，避免首帧 canvas 用系统字体绘制
 rep1("await document.fonts?.load('10px \"Jersey 10\"').catch(()=>{}),",
-     "await document.fonts?.load('10px \"Jersey 10\"').catch(()=>{}),await Promise.all([document.fonts?.load('10px \"FusionPixel10\"',\"深渊技能胜利金币经验探索中\").catch(()=>{}),document.fonts?.load('14px \"FusionPixel12\"',\"深渊技能胜利金币经验探索中\").catch(()=>{})]),",
+     "await document.fonts?.load('10px \"Jersey 10\"').catch(()=>{}),Promise.all([document.fonts?.load('10px \"FusionPixel10\"',\"深渊技能胜利金币经验探索中\").catch(()=>{}),document.fonts?.load('14px \"FusionPixel12\"',\"深渊技能胜利金币经验探索中\").catch(()=>{})]).catch(()=>{}),",
      'canvasFontPreload');
 
 // 10) 注入 / 更新词典
